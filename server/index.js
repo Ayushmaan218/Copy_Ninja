@@ -13,7 +13,6 @@ app.use(express.json());
 app.use("/uploads", express.static("uploads"));
 app.use("/api/clipboard", clipboardRoutes);
 
-// Add this:
 app.get("/", (req, res) => {
   res.status(200).send("Backend is alive!");
 });
