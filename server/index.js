@@ -1,8 +1,8 @@
-const express = require("express");
-const mongoose = require("mongoose");
-const cors = require("cors");
-const dotenv = require("dotenv");
-const clipboardRoutes = require("./routes/clipboard");
+import express from "express";
+import mongoose from "mongoose";
+import cors from "cors";
+import dotenv from "dotenv";
+import clipboardRoutes from "./routes/clipboard.js";
 dotenv.config();
 
 const app = express();

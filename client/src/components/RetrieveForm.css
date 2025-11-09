@@ -1,72 +1,231 @@
 /* === Shared Layout === */
 .upload-section,
 .retrieve-section {
-  max-width: 500px;
+  max-width: 600px;
   margin: 30px auto;
-  padding: 20px;
-  border: 2px solid #ccc;
-  border-radius: 10px;
-  background-color: #f7f7f7;
-  font-family: Arial, sans-serif;
+  padding: 25px;
+  border: 2px solid #ddd;
+  border-radius: 12px;
+  background-color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
 }
 
 .upload-section h2,
 .retrieve-section h2 {
   text-align: center;
-  margin-bottom: 15px;
+  margin-bottom: 20px;
   color: #333;
+  font-size: 24px;
 }
 
 /* === Inputs & Textarea === */
 textarea,
-input[type="text"],
-input[type="file"] {
+input[type="text"] {
   width: 100%;
-  padding: 10px;
+  padding: 12px;
   margin-bottom: 12px;
   font-size: 16px;
-  border: 1px solid #aaa;
-  border-radius: 5px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
   box-sizing: border-box;
+  transition: border-color 0.3s ease;
 }
 
-/* Prevent resize for textarea */
+textarea:focus,
+input[type="text"]:focus {
+  outline: none;
+  border-color: #007BFF;
+}
+
 textarea {
-  resize: none;
+  resize: vertical;
   min-height: 120px;
+  font-family: inherit;
+}
+
+/* === File Input === */
+.file-input-wrapper {
+  position: relative;
+  margin-bottom: 15px;
+}
+
+.file-input-wrapper input[type="file"] {
+  position: absolute;
+  opacity: 0;
+  width: 0;
+  height: 0;
+}
+
+.file-input-label {
+  display: block;
+  padding: 12px;
+  background-color: #f8f9fa;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  color: #666;
+}
+
+.file-input-label:hover {
+  background-color: #e9ecef;
+  border-color: #007BFF;
+  color: #007BFF;
+}
+
+.file-info {
+  margin: 15px 0;
+  padding: 12px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  font-size: 14px;
+}
+
+.file-info p {
+  margin: 5px 0;
+  color: #555;
+}
+
+/* === Preview Containers === */
+.preview-container {
+  margin: 15px 0;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 2px solid #ddd;
+}
+
+.preview-image {
+  width: 100%;
+  max-height: 400px;
+  object-fit: contain;
+  display: block;
+  background-color: #f8f9fa;
+}
+
+.preview-video {
+  width: 100%;
+  max-height: 400px;
+  display: block;
+  background-color: #000;
 }
 
 /* === Buttons === */
 button {
-  padding: 10px 16px;
+  padding: 12px 20px;
   font-size: 16px;
   background-color: #007BFF;
   color: white;
   border: none;
-  border-radius: 6px;
+  border-radius: 8px;
   cursor: pointer;
-  transition: background-color 0.2s ease;
+  transition: all 0.3s ease;
   margin-right: 8px;
+  font-weight: 500;
 }
 
-button:hover {
+button:hover:not(:disabled) {
   background-color: #0056b3;
+  transform: translateY(-1px);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+button:active:not(:disabled) {
+  transform: translateY(0);
 }
 
 /* === Toggle Radio Buttons === */
 .toggle-upload {
-  margin-bottom: 1rem;
+  margin-bottom: 20px;
   display: flex;
-  gap: 1rem;
-  font-weight: bold;
+  gap: 10px;
+  justify-content: center;
+  font-weight: 500;
+  flex-wrap: wrap;
 }
 
-/* === Code Output + QR === */
-.code-display {
+.toggle-upload label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  background-color: #f8f9fa;
+}
+
+.toggle-upload label:hover {
+  border-color: #007BFF;
+  background-color: #e7f3ff;
+}
+
+.toggle-upload label.active {
+  border-color: #007BFF;
+  background-color: #007BFF;
+  color: white;
+}
+
+.toggle-upload input[type="radio"] {
+  margin: 0;
+  cursor: pointer;
+}
+
+/* === Code Display === */
+.code-display-container {
   margin-top: 20px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
   text-align: center;
+}
+
+.code-display {
+  margin: 10px 0;
   font-weight: bold;
+  color: #333;
+}
+
+.code-value {
+  font-size: 24px;
   color: #28a745;
+  letter-spacing: 2px;
+  font-family: 'Courier New', monospace;
+}
+
+.code-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.copy-code-btn {
+  background-color: #28a745;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.copy-code-btn:hover {
+  background-color: #218838;
+}
+
+.new-upload-btn {
+  background-color: #6c757d;
+  padding: 8px 16px;
+  font-size: 14px;
+}
+
+.new-upload-btn:hover {
+  background-color: #5a6268;
 }
 
 /* === Retrieve Form Specific === */
@@ -74,30 +233,75 @@ button:hover {
   width: 150px;
   margin: 0 auto 12px;
   text-align: center;
-  font-size: 20px;
+  font-size: 24px;
   font-weight: bold;
-  padding: 8px;
-  border: 1px solid #aaa;
-  border-radius: 6px;
+  padding: 10px;
+  border: 2px solid #ddd;
+  border-radius: 8px;
   display: block;
+  letter-spacing: 4px;
+}
+
+.code-input:focus {
+  border-color: #007BFF;
+}
+
+.loading {
+  text-align: center;
+  color: #007BFF;
+  margin: 15px 0;
+  font-style: italic;
+}
+
+.result-container {
+  margin-top: 20px;
+  padding: 15px;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+}
+
+.result-header {
+  margin-bottom: 15px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+.result-header p {
+  margin: 5px 0;
+  color: #555;
+  font-size: 14px;
 }
 
 .text-output {
-  margin-top: 20px;
+  margin-top: 15px;
   background: #fff;
-  border: 1px solid #ddd;
-  padding: 10px;
-  border-radius: 6px;
+  border: 2px solid #ddd;
+  padding: 15px;
+  border-radius: 8px;
 }
 
 .text-header {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  margin-bottom: 10px;
+}
+
+.text-content {
+  margin: 0;
+  padding: 10px;
+  background-color: #f8f9fa;
+  border-radius: 6px;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+  max-height: 400px;
+  overflow-y: auto;
+  font-family: 'Courier New', monospace;
+  font-size: 14px;
 }
 
 .copy-btn {
-  padding: 6px 12px;
+  padding: 8px 16px;
   font-size: 14px;
   background-color: #28a745;
   color: white;
@@ -110,7 +314,144 @@ button:hover {
   background-color: #218838;
 }
 
-.error {
-  color: red;
+/* === Media Display === */
+.media-container {
+  margin-top: 15px;
+  text-align: center;
+}
+
+.display-image {
+  width: 100%;
+  max-height: 500px;
+  object-fit: contain;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+  background-color: #f8f9fa;
+  margin-bottom: 15px;
+}
+
+.display-video {
+  width: 100%;
+  max-height: 500px;
+  border-radius: 8px;
+  border: 2px solid #ddd;
+  margin-bottom: 15px;
+  background-color: #000;
+}
+
+.download-btn {
+  background-color: #17a2b8;
+  padding: 10px 20px;
   margin-top: 10px;
+}
+
+.download-btn:hover {
+  background-color: #138496;
+}
+
+.file-download-container {
+  margin-top: 15px;
+  padding: 20px;
+  background-color: #fff;
+  border: 2px solid #ddd;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.file-info-text {
+  margin-bottom: 15px;
+  color: #555;
+  font-size: 16px;
+}
+
+.download-success {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+.download-message {
+  color: #555;
+  font-size: 16px;
+  line-height: 1.6;
+  margin: 0;
+}
+
+.success-icon {
+  display: inline-block;
+  color: #28a745;
+  font-size: 24px;
+  margin-right: 8px;
+  vertical-align: middle;
+}
+
+.download-info {
+  color: #666;
+  font-size: 14px;
+  display: block;
+  margin-top: 8px;
+}
+
+.error-text {
+  color: #dc3545;
+  font-weight: 500;
+}
+
+.error-container {
+  margin-top: 15px;
+}
+
+.error {
+  color: #dc3545;
+  padding: 10px;
+  background-color: #f8d7da;
+  border: 1px solid #f5c6cb;
+  border-radius: 6px;
+  text-align: center;
+  margin-bottom: 10px;
+}
+
+.clear-btn {
+  background-color: #6c757d;
+  padding: 8px 16px;
+  font-size: 14px;
+  width: auto;
+}
+
+.clear-btn:hover {
+  background-color: #5a6268;
+}
+
+/* === Responsive Design === */
+@media (max-width: 768px) {
+  .upload-section,
+  .retrieve-section {
+    margin: 20px 10px;
+    padding: 20px;
+  }
+
+  .code-value {
+    font-size: 20px;
+  }
+
+  .display-image,
+  .display-video {
+    max-height: 300px;
+  }
+
+  .preview-image,
+  .preview-video {
+    max-height: 250px;
+  }
+
+  .toggle-upload {
+    flex-direction: row;
+    gap: 8px;
+  }
+
+  .toggle-upload label {
+    padding: 6px 12px;
+    font-size: 14px;
+  }
 }

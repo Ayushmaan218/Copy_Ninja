@@ -1,4 +1,4 @@
-const mongoose = require("mongoose");
+import mongoose from "mongoose";
 
 const clipboardSchema = new mongoose.Schema({
   code: { type: String, unique: true },
@@ -6,8 +6,9 @@ const clipboardSchema = new mongoose.Schema({
   content: String,
   filePath: String,
   originalName: String,
+  fileSize: Number,
   createdAt: { type: Date, default: Date.now },
   expiresAt: Date
 });
 
-module.exports = mongoose.model("Clipboard", clipboardSchema);
+export default mongoose.model("Clipboard", clipboardSchema);
