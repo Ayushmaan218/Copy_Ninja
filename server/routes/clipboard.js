@@ -58,6 +58,9 @@ router.post("/upload", upload.single("file"), async (req, res) => {
       return res.status(400).json({ error: "No file uploaded" });
     }
 
+    const rawExpiresIn = parseInt(req.body.expiresIn, 10);
+    const expiresIn = isNaN(rawExpiresIn) ? 60 : Math.max(15, Math.min(rawExpiresIn, 1440));
+    const pin = req.body.pin && String(req.body.pin).trim() ? String(req.body.pin).trim() : undefined;
     const code = await generateUniqueCode();
     const entry = new Clipboard({
       code,
@@ -65,7 +68,8 @@ router.post("/upload", upload.single("file"), async (req, res) => {
       filePath: req.file.path,
       originalName: req.file.originalname,
       fileSize: req.file.size,
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000) // 1 hour expiry
+      pin,
+      expiresAt: new Date(Date.now() + expiresIn * 60 * 1000)
     });
     await entry.save();
     res.json({ code });
@@ -101,12 +105,16 @@ router.post("/text", async (req, res) => {
       return res.status(400).json({ error: "Text content is required" });
     }
 
+    const rawExpiresIn = parseInt(req.body.expiresIn, 10);
+    const expiresIn = isNaN(rawExpiresIn) ? 60 : Math.max(15, Math.min(rawExpiresIn, 1440));
+    const pin = req.body.pin && String(req.body.pin).trim() ? String(req.body.pin).trim() : undefined;
     const code = await generateUniqueCode();
     const entry = new Clipboard({
       code,
       type: "text",
       content: req.body.text,
-      expiresAt: new Date(Date.now() + 60 * 60 * 1000) // 1 hour expiry
+      pin,
+      expiresAt: new Date(Date.now() + expiresIn * 60 * 1000)
     });
     await entry.save();
     res.json({ code });
@@ -132,7 +140,8 @@ router.get("/:code", async (req, res) => {
     }
 
     if (entry.type === "text") {
-      return res.json({ type: "text", content: entry.content });
+      const ttl = Math.max(0, Math.floor((entry.expiresAt - Date.now()) / 60000));
+      return res.json({ type: "text", content: entry.content, createdAt: entry.createdAt, expiresAt: entry.expiresAt, ttlMinutesRemaining: ttl });
     }
 
     // Determine file category
@@ -145,12 +154,8 @@ router.get("/:code", async (req, res) => {
     }
 
     // It's a file
-    return res.json({
-      type: entry.type,
-      fileCategory,
-      originalName: entry.originalName,
-      fileSize: entry.fileSize || 0
-    });
+    const ttl = Math.max(0, Math.floor((entry.expiresAt - Date.now()) / 60000));
+    return res.json({ type: entry.type, fileCategory, originalName: entry.originalName, fileSize: entry.fileSize || 0, createdAt: entry.createdAt, expiresAt: entry.expiresAt, ttlMinutesRemaining: ttl });
   } catch (error) {
     console.error("Retrieve error:", error);
     res.status(500).json({ error: "Failed to retrieve content" });
@@ -177,6 +182,7 @@ router.get("/:code/download", async (req, res) => {
     // Always trigger download for all file types
     res.setHeader("Content-Type", entry.type);
     res.setHeader("Content-Disposition", `attachment; filename="${entry.originalName}"`);
+    res.setHeader("Cache-Control", "no-store");
     res.sendFile(filePath);
   } catch (error) {
     console.error("Download error:", error);
@@ -185,3 +191,28 @@ router.get("/:code/download", async (req, res) => {
 });
 
 export default router;
+router.head("/:code", async (req, res) => {
+  try {
+    const entry = await Clipboard.findOne({ code: req.params.code });
+    if (!entry || entry.expiresAt < Date.now()) return res.sendStatus(404);
+    return res.sendStatus(200);
+  } catch (error) {
+    return res.sendStatus(500);
+  }
+});
+
+router.delete("/:code", async (req, res) => {
+  try {
+    const pin = req.query.pin || req.body?.pin;
+    const entry = await Clipboard.findOne({ code: req.params.code });
+    if (!entry) return res.status(404).json({ error: "Not found" });
+    if (entry.pin && String(entry.pin) !== String(pin)) return res.status(403).json({ error: "Forbidden" });
+    if (entry.filePath && fs.existsSync(entry.filePath)) {
+      try { fs.unlinkSync(entry.filePath); } catch {}
+    }
+    await Clipboard.deleteOne({ _id: entry._id });
+    return res.json({ ok: true });
+  } catch (error) {
+    return res.status(500).json({ error: "Delete failed" });
+  }
+});
