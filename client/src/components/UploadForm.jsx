@@ -16,6 +16,7 @@ function UploadForm() {
   const [progress, setProgress] = useState(0);
   const [expiresIn, setExpiresIn] = useState(60);
   const [pin, setPin] = useState('');
+  const [shareIsText, setShareIsText] = useState(false);
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
@@ -94,6 +95,7 @@ function UploadForm() {
       try {
         const res = await axios.post(`/api/clipboard/text`, { text, expiresIn, pin: pin || undefined });
         setCode(res.data.code);
+        setShareIsText(true);
         setText('');
       } catch (err) {
         console.error("Text upload failed", err);
@@ -123,6 +125,7 @@ function UploadForm() {
           }
         });
         setCode(res.data.code);
+        setShareIsText(false);
         setFile(null);
         setFilePreview(null);
         // Reset file input
@@ -151,7 +154,7 @@ function UploadForm() {
     handleFileChange(evt);
   };
 
-  const shareUrl = code ? (mode === 'text' ? `${window.location.origin}/${code}` : `${window.location.origin}/api/clipboard/${code}/download`) : '';
+  const shareUrl = code ? (shareIsText ? `${window.location.origin}/${code}` : `${window.location.origin}/api/clipboard/${code}/download`) : '';
 
   const handleCopyCode = async () => {
     if (!code) return;
@@ -348,14 +351,18 @@ function UploadForm() {
           <p className="code-display">
             <strong>Your Code:</strong> <span className="code-value">{code}</span>
           </p>
-          <a className="share-link" href={shareUrl} target="_blank" rel="noopener noreferrer">{shareUrl}</a>
+          {!shareIsText && (
+            <a className="share-link" href={shareUrl} target="_blank" rel="noopener noreferrer">{shareUrl}</a>
+          )}
           <div className="code-actions">
             <button className="copy-code-btn" onClick={handleCopyCode}>
               {copied ? '✓ Copied!' : '📋 Copy Code'}
             </button>
-            <button className="copy-code-btn" onClick={async()=>{await navigator.clipboard.writeText(shareUrl); setCopied(true); setTimeout(()=>setCopied(false),2000);}}>
-              {copied ? '✓ Copied!' : '🔗 Copy Link'}
-            </button>
+            {!shareIsText && (
+              <button className="copy-code-btn" onClick={async()=>{await navigator.clipboard.writeText(shareUrl); setCopied(true); setTimeout(()=>setCopied(false),2000);}}>
+                {copied ? '✓ Copied!' : '🔗 Copy Link'}
+              </button>
+            )}
             <button 
               className="new-upload-btn" 
               onClick={() => {
@@ -368,12 +375,15 @@ function UploadForm() {
                   fileInputRef.current.value = '';
                 }
                 setProgress(0);
+                setShareIsText(false);
               }}
             >
               ➕ New Upload
             </button>
           </div>
-          <div className="qr"><QRCodeCanvas value={shareUrl} size={128} bgColor="#fff" fgColor="#333"/></div>
+          {!shareIsText && (
+            <div className="qr"><QRCodeCanvas value={shareUrl} size={128} bgColor="#fff" fgColor="#333"/></div>
+          )}
         </div>
       )}
     </div>
