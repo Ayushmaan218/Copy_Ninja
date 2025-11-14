@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './RetrieveForm.css';
 
@@ -73,6 +73,15 @@ function RetrieveForm() {
     if (!value || value.length !== 4) { setValid(false); return; }
     try { await axios.head(`/api/clipboard/${value}`); setValid(true); } catch { setValid(false); }
   };
+
+  useEffect(() => {
+    const m = window.location.pathname.match(/^\/(\d{4})$/);
+    if (m) {
+      const c = m[1];
+      setCode(c);
+      retrieve();
+    }
+  }, []);
 
   const handleCopy = async () => {
     if (!result?.content) return;

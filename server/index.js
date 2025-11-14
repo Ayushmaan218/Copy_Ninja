@@ -35,7 +35,7 @@ app.use(express.static(distPath));
 
 // Health endpoint
 app.get("/", (req, res) => {
-  res.status(200).send("Backend is alive!");
+  res.sendFile(path.join(distPath, "index.html"));
 });
 
 // SPA fallback for non-API GET routes

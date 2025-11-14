@@ -151,7 +151,7 @@ function UploadForm() {
     handleFileChange(evt);
   };
 
-  const shareUrl = code ? `${window.location.origin}/${code}` : '';
+  const shareUrl = code ? (mode === 'text' ? `${window.location.origin}/${code}` : `${window.location.origin}/api/clipboard/${code}/download`) : '';
 
   const handleCopyCode = async () => {
     if (!code) return;
@@ -348,7 +348,7 @@ function UploadForm() {
           <p className="code-display">
             <strong>Your Code:</strong> <span className="code-value">{code}</span>
           </p>
-          <p className="share-link">{shareUrl}</p>
+          <a className="share-link" href={shareUrl} target="_blank" rel="noopener noreferrer">{shareUrl}</a>
           <div className="code-actions">
             <button className="copy-code-btn" onClick={handleCopyCode}>
               {copied ? '✓ Copied!' : '📋 Copy Code'}
