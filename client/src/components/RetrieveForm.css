@@ -1,14 +1,13 @@
 /* === Shared Layout === */
 .upload-section,
 .retrieve-section {
-  max-width: 600px;
+  max-width: 700px;
   margin: 30px auto;
-  padding: 25px;
-  border: 2px solid #ddd;
-  border-radius: 12px;
-  background-color: #ffffff;
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  padding: 28px;
+  border-radius: 16px;
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(8px);
+  box-shadow: 0 16px 40px rgba(0,0,0,0.12);
 }
 
 .upload-section h2,
@@ -26,8 +25,8 @@ input[type="text"] {
   padding: 12px;
   margin-bottom: 12px;
   font-size: 16px;
-  border: 2px solid #ddd;
-  border-radius: 8px;
+  border: 2px solid #e1e1e1;
+  border-radius: 12px;
   box-sizing: border-box;
   transition: border-color 0.3s ease;
 }
@@ -35,7 +34,7 @@ input[type="text"] {
 textarea:focus,
 input[type="text"]:focus {
   outline: none;
-  border-color: #007BFF;
+  border-color: #5b7bff;
 }
 
 textarea {
@@ -61,8 +60,8 @@ textarea {
   display: block;
   padding: 12px;
   background-color: #f8f9fa;
-  border: 2px dashed #ccc;
-  border-radius: 8px;
+  border: 2px dashed #cfd6ff;
+  border-radius: 12px;
   text-align: center;
   cursor: pointer;
   transition: all 0.3s ease;
@@ -71,8 +70,8 @@ textarea {
 
 .file-input-label:hover {
   background-color: #e9ecef;
-  border-color: #007BFF;
-  color: #007BFF;
+  border-color: #5b7bff;
+  color: #5b7bff;
 }
 
 .file-info {
@@ -81,19 +80,20 @@ textarea {
   background-color: #f8f9fa;
   border-radius: 8px;
   font-size: 14px;
+  
 }
 
 .file-info p {
   margin: 5px 0;
-  color: #555;
+  color: #121212;
 }
 
 /* === Preview Containers === */
 .preview-container {
   margin: 15px 0;
-  border-radius: 8px;
+  border-radius: 12px;
   overflow: hidden;
-  border: 2px solid #ddd;
+  border: 2px solid #e1e1e1;
 }
 
 .preview-image {
@@ -115,10 +115,10 @@ textarea {
 button {
   padding: 12px 20px;
   font-size: 16px;
-  background-color: #007BFF;
+  background-color: #5b7bff;
   color: white;
   border: none;
-  border-radius: 8px;
+  border-radius: 12px;
   cursor: pointer;
   transition: all 0.3s ease;
   margin-right: 8px;
@@ -160,16 +160,17 @@ button:active:not(:disabled) {
   cursor: pointer;
   transition: all 0.3s ease;
   background-color: #f8f9fa;
+  color: #000;
 }
 
 .toggle-upload label:hover {
-  border-color: #007BFF;
+  border-color: #5b7bff;
   background-color: #e7f3ff;
 }
 
 .toggle-upload label.active {
-  border-color: #007BFF;
-  background-color: #007BFF;
+  border-color: #5b7bff;
+  background-color: #5b7bff;
   color: white;
 }
 
@@ -195,7 +196,7 @@ button:active:not(:disabled) {
 
 .code-value {
   font-size: 24px;
-  color: #28a745;
+  color: #22c55e;
   letter-spacing: 2px;
   font-family: 'Courier New', monospace;
 }
@@ -209,7 +210,7 @@ button:active:not(:disabled) {
 }
 
 .copy-code-btn {
-  background-color: #28a745;
+  background-color: #22c55e;
   padding: 8px 16px;
   font-size: 14px;
 }
@@ -219,7 +220,7 @@ button:active:not(:disabled) {
 }
 
 .new-upload-btn {
-  background-color: #6c757d;
+  background-color: #6b7280;
   padding: 8px 16px;
   font-size: 14px;
 }
@@ -248,7 +249,7 @@ button:active:not(:disabled) {
 
 .loading {
   text-align: center;
-  color: #007BFF;
+  color: #5b7bff;
   margin: 15px 0;
   font-style: italic;
 }
@@ -285,11 +286,13 @@ button:active:not(:disabled) {
   justify-content: space-between;
   align-items: center;
   margin-bottom: 10px;
+  color: #000;
 }
 
 .text-content {
   margin: 0;
   padding: 10px;
+  color: #000;
   background-color: #f8f9fa;
   border-radius: 6px;
   white-space: pre-wrap;
@@ -340,7 +343,7 @@ button:active:not(:disabled) {
 }
 
 .download-btn {
-  background-color: #17a2b8;
+  background-color: #0ea5e9;
   padding: 10px 20px;
   margin-top: 10px;
 }
@@ -353,8 +356,8 @@ button:active:not(:disabled) {
   margin-top: 15px;
   padding: 20px;
   background-color: #fff;
-  border: 2px solid #ddd;
-  border-radius: 8px;
+  border: 2px solid #e1e1e1;
+  border-radius: 12px;
   text-align: center;
 }
 
@@ -413,7 +416,7 @@ button:active:not(:disabled) {
 }
 
 .clear-btn {
-  background-color: #6c757d;
+  background-color: #6b7280;
   padding: 8px 16px;
   font-size: 14px;
   width: auto;
@@ -455,3 +458,12 @@ button:active:not(:disabled) {
     font-size: 14px;
   }
 }
+.row { display:flex; gap:10px; margin:10px 0 14px; align-items:center; }
+.select { flex:1; padding:10px; border:2px solid #e1e1e1; border-radius:12px; }
+.pin { width:180px; padding:10px; border:2px solid #e1e1e1; border-radius:12px; }
+.dropzone { border:2px dashed #cfd6ff; border-radius:12px; padding:16px; text-align:center; color:#666; margin-bottom:10px; background:#f8f9fa; }
+.dropzone-text { margin:0; font-size:14px; }
+.progress { width:100%; height:8px; background:#eef2ff; border-radius:999px; overflow:hidden; margin:10px 0; }
+.progress-bar { height:100%; background:#5b7bff; }
+.qr { margin-top:10px; display:flex; justify-content:center; }
+.share-link { font-size:14px; color:#374151; margin:6px 0; word-break:break-all; }

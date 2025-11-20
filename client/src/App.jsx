@@ -9,7 +9,10 @@ export default function App() {
 
   return (
     <div className="container">
-      <h1>📋 Copy Ninja</h1>
+      <h1 aria-label="Copy Ninja">📋 Copy Ninja</h1>
+      <p style={{ color: '#fff', textAlign: 'center', marginTop: 6 }}>
+        Share text or files instantly with a short code.
+      </p>
 
       <UploadForm />
       <hr />

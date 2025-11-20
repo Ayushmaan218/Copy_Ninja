@@ -1,5 +1,6 @@
 import React, { useState, useRef } from 'react';
 import axios from 'axios';
+import { QRCodeCanvas } from 'qrcode.react';
 import './RetrieveForm.css';
 
 function UploadForm() {
@@ -7,11 +8,15 @@ function UploadForm() {
   const [file, setFile] = useState(null);
   const [filePreview, setFilePreview] = useState(null);
   const [code, setCode] = useState('');
-  const [mode, setMode] = useState('text'); // 'text', 'imageVideo', 'file'
+  const [mode, setMode] = useState('text');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [copied, setCopied] = useState(false);
   const fileInputRef = useRef(null);
+  const [progress, setProgress] = useState(0);
+  const [expiresIn, setExpiresIn] = useState(60);
+  const [pin, setPin] = useState('');
+  const [shareIsText, setShareIsText] = useState(false);
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
@@ -79,6 +84,7 @@ function UploadForm() {
     e.preventDefault();
     setError('');
     setLoading(true);
+    setProgress(0);
 
     if (mode === 'text') {
       if (!text.trim()) {
@@ -87,8 +93,9 @@ function UploadForm() {
         return;
       }
       try {
-        const res = await axios.post(`https://copy-ninja-backend.onrender.com/api/clipboard/text`, { text });
+        const res = await axios.post(`/api/clipboard/text`, { text, expiresIn, pin: pin || undefined });
         setCode(res.data.code);
+        setShareIsText(true);
         setText('');
       } catch (err) {
         console.error("Text upload failed", err);
@@ -106,11 +113,19 @@ function UploadForm() {
       }
       const formData = new FormData();
       formData.append('file', file);
+      formData.append('expiresIn', String(expiresIn));
+      if (pin) formData.append('pin', pin);
       try {
-        const res = await axios.post(`https://copy-ninja-backend.onrender.com/api/clipboard/upload`, formData, {
-          headers: { 'Content-Type': 'multipart/form-data' }
+        const res = await axios.post(`/api/clipboard/upload`, formData, {
+          headers: { 'Content-Type': 'multipart/form-data' },
+          onUploadProgress: (pe) => {
+            if (!pe.total) return;
+            const pct = Math.round((pe.loaded / pe.total) * 100);
+            setProgress(pct);
+          }
         });
         setCode(res.data.code);
+        setShareIsText(false);
         setFile(null);
         setFilePreview(null);
         // Reset file input
@@ -130,6 +145,16 @@ function UploadForm() {
     }
     setLoading(false);
   };
+
+  const onDrop = (e) => {
+    e.preventDefault();
+    const f = e.dataTransfer.files && e.dataTransfer.files[0];
+    if (!f) return;
+    const evt = { target: { files: [f] } };
+    handleFileChange(evt);
+  };
+
+  const shareUrl = code ? (shareIsText ? `${window.location.origin}/${code}` : `${window.location.origin}/api/clipboard/${code}/download`) : '';
 
   const handleCopyCode = async () => {
     if (!code) return;
@@ -214,12 +239,23 @@ function UploadForm() {
               onChange={(e) => setText(e.target.value)}
               rows="6"
             ></textarea>
+            <div className="row">
+              <select value={expiresIn} onChange={(e) => setExpiresIn(parseInt(e.target.value, 10))} className="select">
+                <option value={15}>Expires in 15 min</option>
+                <option value={60}>Expires in 1 hour</option>
+                <option value={1440}>Expires in 24 hours</option>
+              </select>
+              <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6" placeholder="PIN (optional)" className="pin" value={pin} onChange={(e)=>setPin(e.target.value.replace(/\D/g,''))} />
+            </div>
             <button type="submit" disabled={loading}>
               {loading ? 'Uploading...' : 'Upload Text'}
             </button>
           </>
         ) : mode === 'imageVideo' ? (
           <>
+            <div className="dropzone" onDragOver={(e)=>e.preventDefault()} onDrop={onDrop}>
+              <p className="dropzone-text">Drag & drop here or choose</p>
+            </div>
             <div className="file-input-wrapper">
               <input 
                 ref={fileInputRef}
@@ -251,12 +287,26 @@ function UploadForm() {
                 </video>
               </div>
             )}
+            {progress > 0 && (
+              <div className="progress"><div className="progress-bar" style={{width: `${progress}%`}} /></div>
+            )}
+            <div className="row">
+              <select value={expiresIn} onChange={(e) => setExpiresIn(parseInt(e.target.value, 10))} className="select">
+                <option value={15}>Expires in 15 min</option>
+                <option value={60}>Expires in 1 hour</option>
+                <option value={1440}>Expires in 24 hours</option>
+              </select>
+              <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6" placeholder="PIN (optional)" className="pin" value={pin} onChange={(e)=>setPin(e.target.value.replace(/\D/g,''))} />
+            </div>
             <button type="submit" disabled={loading || !file}>
               {loading ? 'Uploading...' : 'Upload Image/Video'}
             </button>
           </>
         ) : (
           <>
+            <div className="dropzone" onDragOver={(e)=>e.preventDefault()} onDrop={onDrop}>
+              <p className="dropzone-text">Drag & drop here or choose</p>
+            </div>
             <div className="file-input-wrapper">
               <input 
                 ref={fileInputRef}
@@ -276,6 +326,17 @@ function UploadForm() {
                 <p><strong>Type:</strong> {file.type || 'Unknown'}</p>
               </div>
             )}
+            {progress > 0 && (
+              <div className="progress"><div className="progress-bar" style={{width: `${progress}%`}} /></div>
+            )}
+            <div className="row">
+              <select value={expiresIn} onChange={(e) => setExpiresIn(parseInt(e.target.value, 10))} className="select">
+                <option value={15}>Expires in 15 min</option>
+                <option value={60}>Expires in 1 hour</option>
+                <option value={1440}>Expires in 24 hours</option>
+              </select>
+              <input type="text" inputMode="numeric" pattern="[0-9]*" maxLength="6" placeholder="PIN (optional)" className="pin" value={pin} onChange={(e)=>setPin(e.target.value.replace(/\D/g,''))} />
+            </div>
             <button type="submit" disabled={loading || !file}>
               {loading ? 'Uploading...' : 'Upload File'}
             </button>
@@ -290,10 +351,18 @@ function UploadForm() {
           <p className="code-display">
             <strong>Your Code:</strong> <span className="code-value">{code}</span>
           </p>
+          {!shareIsText && (
+            <a className="share-link" href={shareUrl} target="_blank" rel="noopener noreferrer">{shareUrl}</a>
+          )}
           <div className="code-actions">
             <button className="copy-code-btn" onClick={handleCopyCode}>
               {copied ? '✓ Copied!' : '📋 Copy Code'}
             </button>
+            {!shareIsText && (
+              <button className="copy-code-btn" onClick={async()=>{await navigator.clipboard.writeText(shareUrl); setCopied(true); setTimeout(()=>setCopied(false),2000);}}>
+                {copied ? '✓ Copied!' : '🔗 Copy Link'}
+              </button>
+            )}
             <button 
               className="new-upload-btn" 
               onClick={() => {
@@ -305,11 +374,16 @@ function UploadForm() {
                 if (fileInputRef.current) {
                   fileInputRef.current.value = '';
                 }
+                setProgress(0);
+                setShareIsText(false);
               }}
             >
               ➕ New Upload
             </button>
           </div>
+          {!shareIsText && (
+            <div className="qr"><QRCodeCanvas value={shareUrl} size={128} bgColor="#fff" fgColor="#333"/></div>
+          )}
         </div>
       )}
     </div>

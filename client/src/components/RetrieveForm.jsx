@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import axios from 'axios';
 import './RetrieveForm.css';
 
@@ -8,6 +8,7 @@ function RetrieveForm() {
   const [copied, setCopied] = useState(false);
   const [loading, setLoading] = useState(false);
   const [mediaUrl, setMediaUrl] = useState(null);
+  const [valid, setValid] = useState(false);
 
   const retrieve = async (e) => {
     if (e) e.preventDefault(); // Prevent form from reloading page
@@ -22,7 +23,7 @@ function RetrieveForm() {
     setCopied(false);
 
     try {
-      const res = await axios.get(`https://copy-ninja-backend.onrender.com/api/clipboard/${code}`);
+      const res = await axios.get(`/api/clipboard/${code}`);
       const data = res.data;
       setResult(data);
 
@@ -31,7 +32,7 @@ function RetrieveForm() {
         // Text content is already in the response
       } else {
         // For images, videos, and files, auto-download
-        const downloadUrl = `https://copy-ninja-backend.onrender.com/api/clipboard/${code}/download`;
+        const downloadUrl = `/api/clipboard/${code}/download`;
         setMediaUrl(downloadUrl);
         
         // Automatically trigger download
@@ -67,6 +68,20 @@ function RetrieveForm() {
       setLoading(false);
     }
   };
+
+  const checkHead = async (value) => {
+    if (!value || value.length !== 4) { setValid(false); return; }
+    try { await axios.head(`/api/clipboard/${value}`); setValid(true); } catch { setValid(false); }
+  };
+
+  useEffect(() => {
+    const m = window.location.pathname.match(/^\/(\d{4})$/);
+    if (m) {
+      const c = m[1];
+      setCode(c);
+      retrieve();
+    }
+  }, []);
 
   const handleCopy = async () => {
     if (!result?.content) return;
@@ -128,12 +143,13 @@ function RetrieveForm() {
           onChange={(e) => {
             const value = e.target.value.replace(/\D/g, ''); // Only allow digits
             setCode(value);
+            checkHead(value);
           }}
           maxLength="4"
           pattern="[0-9]*"
           inputMode="numeric"
         />
-        <button type="submit" disabled={loading}>
+        <button type="submit" disabled={loading || !valid}>
           {loading ? 'Loading...' : 'Get'}
         </button>
       </form>
@@ -149,6 +165,12 @@ function RetrieveForm() {
             )}
             {result.fileSize && (
               <p><strong>Size:</strong> {formatFileSize(result.fileSize)}</p>
+            )}
+            {result.createdAt && (
+              <p><strong>Created:</strong> {new Date(result.createdAt).toLocaleString()}</p>
+            )}
+            {typeof result.ttlMinutesRemaining === 'number' && (
+              <p><strong>Time left:</strong> {result.ttlMinutesRemaining} min</p>
             )}
           </div>
 

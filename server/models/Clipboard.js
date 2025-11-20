@@ -7,8 +7,9 @@ const clipboardSchema = new mongoose.Schema({
   filePath: String,
   originalName: String,
   fileSize: Number,
+  pin: String,
   createdAt: { type: Date, default: Date.now },
-  expiresAt: Date
+  expiresAt: { type: Date, index: { expires: 0 } }
 });
 
 export default mongoose.model("Clipboard", clipboardSchema);
